@@ -3,17 +3,34 @@
 # Thunar extension (C, C++, Vala, Python, GtkBuilder/Glade). The rest of the audit
 # needs skills/hig-audit/SKILL.md.
 #
-# Usage: scripts/lint-app.sh [path-to-app-source]      (default: .)
+# Usage: scripts/lint-app.sh [--all] [--net] [path-to-app-source]      (default: .)
+#   --all  print every hit (default: the first few per rule; the per-rule count is always exact)
+#   --net  also HEAD-check metainfo project URLs (needs network; off by default)
 # Exit : 0 = clean (notes allowed), 1 = findings
+# A deliberate exception: put `lint-ignore: <rule>` in a comment on the same line
+# (rules: colour spacing deprecated i18n).
 # Notes (·) are advisory and never fail the run; findings (✗) do.
 set -uo pipefail
 
-TARGET="${1:-.}"
+NET=0; ALL=0; TARGET=.
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --net) NET=1 ;;
+    --all) ALL=1 ;;
+    -*) echo "unknown option: $1" >&2; exit 2 ;;
+    *) TARGET="$1" ;;
+  esac
+  shift
+done
 SPEC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 fail=0
-finding() { fail=1; printf '  ✗ %s\n' "$1"; }
+finding() { fail=1; tally 1; printf '  ✗ %s\n' "$1"; }
 note() { printf '  · %s\n' "$1"; }
-section() { printf '\n== %s ==\n' "$1"; }
+CUR=""; SUMMARY=""
+section() { CUR="$1"; printf '\n== %s ==\n' "$1"; }
+sup() { grep -v "lint-ignore: *$1" || true; }   # drop lines carrying a lint-ignore for rule $1
+tally() { SUMMARY="$SUMMARY
+  $(printf '%5d' "$1")  $CUR"; }
 
 cd "$TARGET" || { echo "cannot cd to $TARGET" >&2; exit 2; }
 
@@ -27,7 +44,9 @@ has() { local out; out=$(g "$@"); [ -n "$out" ]; }   # no SIGPIPE with pipefail
 report_hits() { # $1=hits $2=advice $3=max-lines
   if [ -n "$1" ]; then
     fail=1
-    printf '%s\n' "$1" | head -"${3:-10}" | sed 's/^/  ✗ /'
+    local cap="${3:-10}"; [ "$ALL" = 1 ] && cap=100000
+    tally "$(printf '%s\n' "$1" | wc -l)"
+    printf '%s\n' "$1" | head -"$cap" | sed 's/^/  ✗ /'
     [ "$(printf '%s\n' "$1" | wc -l)" -gt "${3:-10}" ] && echo "    … $(( $(printf '%s\n' "$1" | wc -l) - ${3:-10} )) more"
     echo "      → $2"
   else
@@ -45,9 +64,9 @@ report_hits "$hits" "Xfce apps target GTK 3.24 + libxfce4ui (see reference/versi
 if [ -f meson.build ] && ! grep -qE "gtk\+-3\.0|gtk3" meson.build; then note "meson.build does not mention gtk+-3.0"; fi
 
 section "Deprecated or removed API"
-dep='xfce_titled_dialog_new_with_buttons|xfce_titled_dialog_create_action_area|XfceSMClient|xfce_sm_client|xfce_spawn_on_screen|xfce_spawn_command_line_on_screen|xfce_gtk_menu_append_seperator|xfconf_g_property_bind_gdk(color|rgba)|GtkStatusIcon|gtk_status_icon|GTK_STOCK|gtk_stock_|GtkHBox|GtkVBox|gtk_hbox_new|gtk_vbox_new|(^|[^_a-z])gtk_image_menu_item_new|GtkUIManager|gtk_ui_manager|GtkActionGroup|gtk_action_group|(^|[^A-Za-z])GtkActionEntry|(^|[^A-Za-z])GtkAction\b|gtk_dialog_get_action_area|xfce_gtk_dialog_get_action_area'
-hits=$(g "$dep" "${code[@]}" "${ui[@]}" | grep -vE '^\./[^:]*:[0-9]+:\s*(//|/?\*|#)')
-report_hits "$hits" "replace: XfceTitledDialog mixed_buttons, XfceSessionClient/GApplication, xfce_spawn, GtkStatusIcon -> StatusNotifier/panel plugin, GtkAction* -> XfceGtkActionEntry (components/action-entry.md)" 15
+dep='xfce_titled_dialog_new_with_buttons|xfce_titled_dialog_create_action_area|XfceSMClient|xfce_sm_client|xfce_spawn_on_screen|xfce_spawn_command_line_on_screen|xfce_gtk_menu_append_seperator|xfconf_g_property_bind_gdk(color|rgba)|GtkStatusIcon|gtk_status_icon|GTK_STOCK|gtk_stock_|GtkHBox|GtkVBox|gtk_hbox_new|gtk_vbox_new|(^|[^_a-z])gtk_image_menu_item_new|GtkUIManager|gtk_ui_manager|GtkActionGroup|gtk_action_group|(^|[^A-Za-z])GtkActionEntry|(^|[^A-Za-z])GtkAction\b|gtk_dialog_get_action_area|xfce_gtk_dialog_get_action_area|gtk_widget_(override|modify)_[a-z_]+|[.](override|modify)_(color|background_color|font|cursor|symbolic_color|fg|bg|base|text) *[(]|gtk_style_context_get_(background_color|border_color|font)|[.]get_(background_color|border_color|font) *[(]|gtk_widget_(get_style|reset_rc_styles)|gtk_rc_[a-z_]+|Gtk[.]rc_[a-z_]+|gtk_style_(new|copy|attach)'
+hits=$(g "$dep" "${code[@]}" "${ui[@]}" | grep -vE '^\./[^:]*:[0-9]+:\s*(//|/?\*|#)' | sup deprecated)
+report_hits "$hits" "replace: XfceTitledDialog mixed_buttons, XfceSessionClient/GApplication, xfce_spawn, GtkStatusIcon -> StatusNotifier/panel plugin, GtkAction* -> XfceGtkActionEntry (components/action-entry.md); override_*/modify_* style calls (deprecated since GTK 3.16/3.0) -> a GtkCssProvider on the widget plus a style class" 15
 
 section "Window chrome"
 hits=$(g "GtkHeaderBar|gtk_header_bar_new|gtk_window_set_titlebar|use-header-bar" "${code[@]}" "${ui[@]}")
@@ -55,7 +74,7 @@ if [ -n "$hits" ]; then
   if has "gtk-dialogs-use-header|DialogsUseHeader|use-csd|use_csd|misc-use-csd|client-side-decorations" "${code[@]}" "${ui[@]}"; then
     echo "  ok (header bar present and gated by a preference)"
   else
-    printf '%s\n' "$hits" | head -5 | sed 's/^/  ✗ /'; fail=1
+    printf '%s\n' "$hits" | head -5 | sed 's/^/  ✗ /'; fail=1; tally 1
     echo "      → Xfce default is menubar+toolbar with server-side decorations; gate header bars behind a default-off pref (components/header-bar-csd.md)"
   fi
 else
@@ -121,18 +140,60 @@ done
 report_hits "$(printf '%b' "$bad" | sed '/^$/d')" "guard with GDK_IS_X11_DISPLAY (gdk_display_get_default ()) and degrade on Wayland (skills/wayland-x11/SKILL.md)" 8
 
 section "Hardcoded colours"
-hits=$(g "#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b[^0-9a-zA-Z]|rgba?\(" --include='*.css' --include='*.ui' --include='*.glade' --include='*.c' --include='*.vala' --include='*.py' | grep -vE '@|&#|\.c:[0-9]+:\s*(/\*|\*|//)|g_strdup|#include|#define|#if|#else|#endif|#pragma|\.svg' | grep -E '#[0-9a-fA-F]{6}|rgba?\(' | grep -vE 'xml version|<!--|rgba\(0, *0, *0, *0\)' \
+# (1) literals in CSS/UI/code: #rrggbb, rgb()/rgba(). A cairo call whose first argument is a variable
+#     (cr.set_source_rgba(fg.red, ...)) takes theme-derived channels: not a hardcode.
+hits1=$(g "#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b[^0-9a-zA-Z]|rgba?\(" --include='*.css' --include='*.ui' --include='*.glade' --include='*.c' --include='*.vala' --include='*.py' | grep -vE '@|&#|\.c:[0-9]+:\s*(/\*|\*|//)|g_strdup|#include|#define|#if|#else|#endif|#pragma|\.svg' | grep -E '#[0-9a-fA-F]{6}|rgba?\(' | grep -vE 'xml version|<!--|rgba\(0, *0, *0, *0\)' \
+  | grep -vE 'set_source_rgba?[[:space:]]*\([[:space:]]*[A-Za-z_*(]' \
   | awk -F: '$1 ~ /\.(c|cpp|vala|py|h)$/ { if (tolower($0) !~ /color|background|css|style|rgba/) next } { print }')
-report_hits "$hits" "use theme colours (GtkStyleContext lookups, named colours like @theme_fg_color); never hard-code (tokens/icons.md palette is for icon art only)" 8
+# (2) Python/Vala constants: quoted "#rrggbb", (0x2E / 255, ...) tuples, (0.18, 0.36, 0.89) float tuples on a
+#     constant or colour-named line, Gdk.RGBA(1, 0, 0, 1) and set_source_rgb(0.1, ...) with numeric literals.
+numf='[0-9]*\.?[0-9]+'
+ch="(0[xX][0-9a-fA-F]{1,2}([[:space:]]*/[[:space:]]*255(\.0*)?)?|[0-9]+(\.[0-9]+)?[[:space:]]*/[[:space:]]*255(\.0*)?)"
+fl="(0|1|0?\.[0-9]+|1\.0*)"
+hits2=$( { grep -rnE "[\"']#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?[\"']" --include='*.py' --include='*.vala' "${excl[@]}" . 2>/dev/null
+           grep -rnE "\([[:space:]]*${ch}[[:space:]]*,[[:space:]]*${ch}[[:space:]]*,[[:space:]]*${ch}" --include='*.py' --include='*.vala' "${excl[@]}" . 2>/dev/null
+           grep -rnE "(^|[^A-Za-z_])([A-Z][A-Z0-9_]*|[a-z_]*(colou?r|rgba?|fg|bg)[a-z_]*)[[:space:]]*(:[^=]+)?=[[:space:]]*\([[:space:]]*${fl}[[:space:]]*,[[:space:]]*${fl}[[:space:]]*,[[:space:]]*${fl}[[:space:]]*(,[[:space:]]*${numf})?[[:space:]]*\)" --include='*.py' --include='*.vala' "${excl[@]}" . 2>/dev/null
+           grep -rnE "Gdk\.RGBA[[:space:]]*\([[:space:]]*(${numf}[[:space:]]*,|\)[[:space:]]*\{)|set_source_rgba?[[:space:]]*\([[:space:]]*[0-9.]" --include='*.py' --include='*.vala' "${excl[@]}" . 2>/dev/null
+         } | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|//)')
+hits=$(printf '%s\n%s\n' "$hits1" "$hits2" | sed '/^$/d' | sort -t: -k1,1 -k2,2n -u | sup colour)
+report_hits "$hits" "use theme colours (GtkStyleContext lookups / named colours like @theme_fg_color); never hard-code (tokens/icons.md palette is for icon art only). Channels read from a GdkRGBA or style context are fine; a deliberate fixed colour (e.g. a data-plot hue) needs a 'lint-ignore: colour' comment" 8
 
-section "Spacing off the 6/12 scale"
-bad_sp=$(g "(gtk_box_new|gtk_grid_set_(row|column)_spacing|gtk_container_set_border_width|gtk_widget_set_margin_[a-z]+) *\([^,]+, *([0-9]+)\)" "${code[@]}" | grep -oE '^[^:]+:[0-9]+:.*' | awk '{ if (match($0, /, *[0-9]+\)/)) { v=substr($0, RSTART+1, RLENGTH-2); gsub(/[ )]/, "", v); if (v !~ /^(0|1|2|3|4|6|8|12|18|24)$/) print $0 } }')
-report_hits "$bad_sp" "allowed: 0 1 2 3 4 6 8 12 18 24 (6/12 dominant, 18 between groups; tokens/spacing.md)" 8
+section "Spacing off the 3/6/12/18 scale"
+# Allowed: 0 1 2 3 6 12 18 (1/2 = panel-plugin borders, 3 tolerated; tokens/spacing.md, reference/core-app-conventions.md).
+# C: gtk_box_new, gtk_grid_set_*_spacing, set_border_width, set_margin_*. Python and Vala: kwargs/properties
+# (spacing=8, margin_top: 10), set_*(n) calls, Box(orientation, n), pack_start(.., n). GtkBuilder: spacing/margin properties.
+spc=$( { grep -rnoE "(gtk_box_new|gtk_grid_set_(row|column)_spacing|gtk_box_set_spacing|gtk_container_set_border_width|gtk_widget_set_margin_[a-z]+)[[:space:]]*\([^,]+,[[:space:]]*[0-9]+[[:space:]]*\)" --include='*.c' --include='*.cpp' --include='*.h' "${excl[@]}" . 2>/dev/null
+         grep -rnoE "set_(spacing|row_spacing|column_spacing|border_width|margin(_[a-z]+)?)[[:space:]]*\([[:space:]]*[0-9]+[[:space:]]*\)" --include='*.py' --include='*.vala' "${excl[@]}" . 2>/dev/null
+         grep -rnoE "\b(spacing|row_spacing|column_spacing|border_width|margin|margin_(top|bottom|start|end|left|right))[[:space:]]*[=:][[:space:]]*[0-9]+\b" --include='*.py' --include='*.vala' "${excl[@]}" . 2>/dev/null
+         grep -rnoE "name=\"(spacing|row_spacing|column_spacing|border_width|margin(_[a-z]+)?)\">[0-9]+<" --include='*.ui' --include='*.glade' "${excl[@]}" . 2>/dev/null
+         grep -rnoE "Box(\.new)?[[:space:]]*\([[:space:]]*[A-Za-z_.]+,[[:space:]]*[0-9]+[[:space:]]*\)" --include='*.py' --include='*.vala' "${excl[@]}" . 2>/dev/null
+         grep -rnoE "pack_(start|end)[[:space:]]*\(.*,[[:space:]]*[0-9]+[[:space:]]*\)" --include='*.py' --include='*.vala' "${excl[@]}" . 2>/dev/null
+       } | sort -t: -k1,1 -k2,2n -u \
+         | awk -F: '{ t=$0; sub(/^[^:]*:[^:]*:/, "", t); n=t; gsub(/[^0-9]+/, " ", n); m=split(n, a, " "); v=a[m]; if (v !~ /^(0|1|2|3|6|12|18)$/) print $0 }')
+# lint-ignore needs the whole source line: re-read it
+spc=$(printf '%s\n' "$spc" | sed '/^$/d' | while IFS=: read -r f l rest; do
+        src=$(sed -n "${l}p" "$f"); case "$src" in *"lint-ignore: spacing"*) ;; *) printf '%s:%s:%s\n' "$f" "$l" "$rest" ;; esac
+      done)
+report_hits "$spc" "allowed: 0 1 2 3 6 12 18 (6 related controls, 12 column/indent/dialog border, 18 between groups; tokens/spacing.md). Panel plugins that need 4 (XFCE_PANEL_PLUGIN_ICON_PADDING): add a 'lint-ignore: spacing' comment" 8
 
 section "Strings and i18n"
-hits=$(g "(gtk_label_new|gtk_button_new_with_label|gtk_button_new_with_mnemonic|gtk_check_button_new_with_(label|mnemonic)|gtk_window_set_title|gtk_widget_set_tooltip_text|gtk_menu_item_new_with_(label|mnemonic)) *\(\s*[a-z_>()-]*,? *\"[^\"]*[A-Za-z]{3}[^\"]*\"" "${code[@]}" | grep -vE '_\(|N_\(|C_\(|Q_\(' | grep -vE '\("[a-z0-9_.:-]+"\)')
-report_hits "$hits" 'wrap user-visible strings: _("…") (skills/i18n/SKILL.md)' 10
-if has "_\(" "${code[@]}" && ! has "xfce_textdomain|bindtextdomain|textdomain\(|GETTEXT_PACKAGE" "${code[@]}" --include=meson.build; then
+hits_c=$(g "(gtk_label_new|gtk_button_new_with_label|gtk_button_new_with_mnemonic|gtk_check_button_new_with_(label|mnemonic)|gtk_window_set_title|gtk_widget_set_tooltip_text|gtk_menu_item_new_with_(label|mnemonic)) *\(\s*[a-z_>()-]*,? *\"[^\"]*[A-Za-z]{3}[^\"]*\"" --include='*.c' --include='*.cpp' --include='*.h' | grep -vE '_\(|N_\(|C_\(|Q_\(' | grep -vE '\("[a-z0-9_.:-]+"\)')
+# Python and Vala: label=/title=/text=/tooltip_text= kwargs and properties, set_label/set_text/set_title/set_markup/
+# set_tooltip_text/set_placeholder_text calls, Gtk.Label.new / Button.new_with_*, with a literal that is not wrapped
+# in _()/N_()/C_()/gettext(). Identifier-like literals (icon names, css classes) are skipped.
+i18n_call="((set_(label|text|title|subtitle|markup|tooltip_text|tooltip_markup|placeholder_text|secondary_text)|Label\.new|[A-Za-z]*(Button|MenuItem)\.(new_)?with_(label|mnemonic)|Gtk\.Label)[[:space:]]*\(|\b(label|title|subtitle|text|tooltip_text|tooltip_markup|placeholder_text|secondary_text)[[:space:]]*[=:][[:space:]]*)[[:space:]]*[a-z]?[\"'][^\"']*[A-Za-z]{3}[^\"']*[\"']"
+hits_s=$(grep -rnE "$i18n_call" --include='*.py' --include='*.vala' "${excl[@]}" . 2>/dev/null \
+  | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|//)' \
+  | grep -vE "(\b_|N_|C_|Q_|gettext|ngettext|pgettext|dgettext)[[:space:]]*\(" \
+  | grep -vE "[=:(][[:space:]]*[a-z]?[\"'][a-z0-9_.:/-]+[\"']")
+# markup-only literals ("<big><b>{title}</b></big>") carry no words: re-test with tags and {placeholders} stripped
+hits_s=$(printf '%s\n' "$hits_s" | sed '/^$/d' | while IFS= read -r l; do
+           t=$(printf '%s' "$l" | sed -E 's/<[^>]*>//g; s/\{[^}]*\}//g')
+           printf '%s' "$t" | grep -qE "$i18n_call" && printf '%s\n' "$l"
+         done)
+hits=$(printf '%s\n%s\n' "$hits_c" "$hits_s" | sed '/^$/d' | sup i18n)
+report_hits "$hits" 'wrap user-visible strings: C/Vala _("…") / N_("…"); Python _("…") from gettext.gettext, with gettext.bindtextdomain/textdomain set up (skills/i18n/SKILL.md)' 10
+if has "(^|[^A-Za-z0-9_])_\(" "${code[@]}" && ! has "xfce_textdomain|bindtextdomain|textdomain\(|GETTEXT_PACKAGE|gettext\.install|Intl\." "${code[@]}" --include=meson.build; then
   finding "strings are translatable but no xfce_textdomain/bindtextdomain call"
 fi
 if has '\.\.\.' --include='*.ui' --include='*.glade' && has "…" --include='*.ui' --include='*.glade' "${code[@]}"; then
@@ -165,6 +226,8 @@ icon_out=$(bash "$SPEC_DIR/scripts/check-icons.sh" .) || fail=1
 printf '%s\n' "$icon_out" | sed 's/^/  /'
 
 echo
+echo "== Summary =="
+if [ -n "$SUMMARY" ]; then echo "  hits per rule:$SUMMARY"; else echo "  no hits"; fi
 if [ "$fail" = 0 ]; then
   echo "lint-app: clean. For the full audit read skills/hig-audit/SKILL.md"
 else
