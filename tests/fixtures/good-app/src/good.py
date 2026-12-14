@@ -25,3 +25,10 @@ def build():
     # a deliberate data-plot hue, documented
     PLOT = (0x2E / 255, 0xC4 / 255, 0xB6 / 255)  # lint-ignore: colour
     return box, PLOT
+
+
+def icons(entry, shown):
+    entry.set_icon_from_icon_name(
+        Gtk.EntryIconPosition.SECONDARY,
+        "go-next-symbolic" if shown else "view-refresh-symbolic")
+    return Gtk.Image.new_from_icon_name("document-save", Gtk.IconSize.MENU)

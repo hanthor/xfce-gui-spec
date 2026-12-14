@@ -1,0 +1,85 @@
+# Icon names that exist in GNOME's Adwaita icon theme (adwaita-icon-theme 46.0-1) but in neither
+# elementary-xfce 0.19-1 nor Humanity (both from Ubuntu 24.04 packages, whole-tree file-name comparison,
+# -symbolic and size suffixes stripped, -rtl variants left out). One base name per line.
+# check-icons.sh notes use of these names: on a stock Xfce icon theme they resolve to the missing-icon image
+# unless the app ships its own copy or the user has Adwaita installed (the usual fallback is hicolor only).
+# NOT checked: Greybird has no icons; Papirus, Tela, Adwaita-xfce and other themes were not installed here
+# (unverified). Regenerate with the recipe in reference/sources.md "Icon coverage".
+auth-face
+auth-fingerprint
+auth-sim
+auth-sim-locked
+auth-sim-missing
+auth-smartcard
+battery-action
+bluetooth-acquiring
+bluetooth-disconnected
+bluetooth-hardware-disabled
+call-incoming
+call-outgoing
+camera-disabled
+camera-hardware-disabled
+camera-switch
+chat-message-new
+ebook-reader
+emoji-activities
+emoji-flags
+emoji-people
+emoji-recent
+emoji-symbols
+emote-love
+focus-legacy-systray
+focus-top-bar
+focus-windows
+folder-bookmarks
+format-text-direction
+format-text-plaintext
+format-text-rich
+goa-panel
+location-services-active
+location-services-disabled
+microphone
+microphone-disabled
+microphone-hardware-disabled
+network-cellular-2g
+network-cellular-5g
+network-cellular-disabled
+network-cellular-hardware-disabled
+network-wireless-disabled
+network-wireless-hardware-disabled
+night-light-disabled
+notifications-disabled
+orientation-landscape
+orientation-landscape-inverse
+orientation-portrait-left
+orientation-portrait-right
+phone-old
+power-profile-balanced
+power-profile-performance
+power-profile-power-saver
+preferences-desktop-appearance
+preferences-desktop-apps
+preferences-desktop-multitasking
+preferences-system-details
+preferences-system-devices
+preferences-system-network-proxy
+preferences-system-privacy
+screen-shared
+sidebar-show-right
+thunderbolt-acquiring
+touch-disabled
+tv
+user-not-tracked
+value-decrease
+value-increase
+video-joined-displays
+video-single-display
+view-app-grid
+view-conceal
+view-list-bullet
+view-list-ordered
+view-mirror
+view-reveal
+weather-tornado
+x-office-addressbook
+x-package-repository

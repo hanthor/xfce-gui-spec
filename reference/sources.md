@@ -41,3 +41,7 @@ All repos: `git clone --depth 1 https://gitlab.xfce.org/<namespace>/<project>.gi
 
 Fedora 45 container (podman): meson 1.12.1, gtk3 3.24.52, libxfce4ui/xfconf/xfce4-panel/Thunar 4.20.x, vala 0.56.19, PyGObject. `scripts/verify-templates.sh --smoke` built all templates and ran the C app under Xvfb + dbus.
 Also built in an ubuntu:24.04 podman container (Xfce 4.18.4, GTK 3.24.41, meson 1.3.2): C, panel-plugin, thunarx, Python lanes and the C smoke run pass; Vala lane cannot (no `.vapi` packaged). Not verified: Arch builds, Xfce < 4.18 runtime behaviour, panel plugin loading inside a live panel, Thunar loading the extension, Orca/AT-SPI behaviour.
+
+## Icon coverage (`reference/icons-adwaita-only.txt`)
+
+Measured 2026-12-14 on Ubuntu 24.04 packages `adwaita-icon-theme 46.0-1`, `elementary-xfce-icon-theme 0.19-1` (plus its bundled Humanity tree): file names of all icons in Adwaita, minus the union of file names in elementary-xfce and Humanity, `-symbolic`/size/extension suffixes stripped (`find`, `sed`, `comm -23`). Papirus, Tela and Adwaita-xfce were not installed (unverified for them).

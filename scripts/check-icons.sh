@@ -5,7 +5,8 @@
 # Usage: scripts/check-icons.sh [--strict] [path]     (default path: .)
 # Exit : 0 = no problems (non-spec names are notes), 1 = problems
 #        with --strict, non-spec names also fail.
-# What is extracted: literals passed to *icon_name* APIs, "icon-name"/"icon_name"
+# What is extracted: every string literal inside a call to an *icon_name* API (multi-line calls and
+# conditionals such as "a" if x else "b" or x ? "a" : "b" included), Gio.ThemedIcon, "icon-name"/"icon_name"
 # properties, XML <property name="icon_name"> values, Icon= in .desktop files, and
 # quoted hyphenated names on XfceGtkActionEntry lines.
 set -uo pipefail
@@ -15,6 +16,7 @@ if [ "${1:-}" = "--strict" ]; then STRICT=1; shift; fi
 TARGET="${1:-.}"
 SPEC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 LIST="$SPEC_DIR/reference/freedesktop-icon-names.txt"
+ADW="$SPEC_DIR/reference/icons-adwaita-only.txt"   # names in GNOME Adwaita but not in elementary-xfce/Humanity
 [ -f "$LIST" ] || { echo "missing $LIST" >&2; exit 2; }
 
 cd "$TARGET" || exit 2
@@ -26,10 +28,48 @@ excl=(--exclude-dir=build --exclude-dir=_build --exclude-dir=.git --exclude-dir=
 lastq() { # keep only the last "quoted" literal of the match
   awk -F: '{ f=$1; l=$2; sub(/^[^:]*:[^:]*:/, ""); n=split($0, q, "\""); if (n >= 3) print f ":" l ":" q[n-1] }'
 }
+scan_calls() {
+  find . \( -name build -o -name _build -o -name .git -o -name po -o -name node_modules \) -prune -o -type f \
+       \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.vala' -o -name '*.py' \) -print0 2>/dev/null \
+    | xargs -0 python3 -I -c '
+import re, sys
+call = re.compile(r"(icon_name[A-Za-z_]*|ThemedIcon(?:\.new|\.new_with_default_fallbacks)?|\bIcon\.new_for_string)\s*([(=])")
+lit = re.compile(r"\"([A-Za-z0-9][A-Za-z0-9_.-]*)\"|\x27([A-Za-z0-9][A-Za-z0-9_.-]*)\x27")
+for path in sys.argv[1:]:
+    try:
+        t = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        continue
+    for m in call.finditer(t):
+        i = m.end(); depth = 1 if m.group(2) == "(" else 0; j = i
+        while j < len(t):
+            c = t[j]
+            if c in "\"\x27":                      # skip a string literal
+                k = j + 1
+                while k < len(t) and t[k] != c and t[k] != "\n":
+                    k += 2 if t[k] == "\\" else 1
+                j = k + 1; continue
+            if c == "(": depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth <= 0: break
+            elif c in ",;\n" and depth == 0: break  # kwarg / assignment ends at the first comma or newline
+            elif c == "#" or (c == "/" and t[j:j+2] == "//"): # trailing comment
+                while j < len(t) and t[j] != "\n": j += 1
+                if depth == 0: break
+            j += 1
+        span = t[i:j]
+        for lm in lit.finditer(span):
+            name = lm.group(1) or lm.group(2)
+            line = t.count("\n", 0, i + lm.start()) + 1
+            print("%s:%d:%s" % (path, line, name))
+' 2>/dev/null
+}
 extract() {
   {
-    # API calls: ..._icon_name ("name"   (also gtk_image_new_from_icon_name (name_var, ...) is skipped: not a literal)
-    grep -rnoE "icon_name[a-z_]* *\( *([A-Za-z_>()-]+ *, *)?\"[A-Za-z0-9][A-Za-z0-9_.-]*\"" "${src_files[@]}" "${excl[@]}" . 2>/dev/null | lastq
+    # API calls and kwargs (icon_name(...), icon_name=..., ThemedIcon...): all literals inside the call,
+    # across lines and conditional expressions
+    scan_calls
     # GObject property style: "icon-name", "name"
     grep -rnoE "\"(icon-name|icon_name)\" *, *\"[A-Za-z0-9][A-Za-z0-9_.-]*\"" "${src_files[@]}" "${excl[@]}" . 2>/dev/null | lastq
     # GtkBuilder XML: <property name="icon_name">value</property>
@@ -53,6 +93,10 @@ while IFS=: read -r file line name; do
   key="$file:$line:$name"; [ -n "${seen[$key]:-}" ] && continue; seen[$key]=1
   checked=$((checked+1))
   base="${name%-symbolic}"
+  if [ -f "$ADW" ] && grep -qxF "$base" "$ADW"; then
+    echo "  · $file:$line: '$name' exists only in GNOME Adwaita, not in elementary-xfce/Humanity (reference/icons-adwaita-only.txt): bundle it or choose another name"
+    notes=$((notes+1)); continue
+  fi
   # Reverse-DNS application icon: at least three dot-separated parts
   if [[ "$name" =~ ^[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){2,}$ ]]; then continue; fi
   if grep -qxF "$base" "$LIST"; then continue; fi

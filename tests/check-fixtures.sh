@@ -64,5 +64,11 @@ flagged "bad.py:20:    btn.set_tooltip_text"
 flagged 'bad.vala:6:    var label = new Gtk.Label ("Untranslated Vala text")'
 flagged 'bad.vala:7:    var btn = new Gtk.Button.with_label ("Next")'
 
+# icons: multi-line and conditional calls are extracted; GNOME-only names are noted; typos get a hint
+flagged "bad.py:30: 'view-reveal-symbolic' exists only in GNOME Adwaita"
+flagged "bad.py:30: 'view-conceal-symbolic' exists only in GNOME Adwaita"
+flagged "'docment-save' not in freedesktop list (did you mean 'document-save'?)"
+notflagged "exists only in GNOME Adwaita"
+
 printf '\n%s\n' "$([ "$fails" = 0 ] && echo "fixtures: all assertions hold" || echo "fixtures: $fails assertion(s) FAILED")"
 [ "$fails" = 0 ]

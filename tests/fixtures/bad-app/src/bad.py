@@ -22,3 +22,10 @@ def build(cr):
     btn.modify_font(None)
     cr.set_source_rgb(0.1, 0.2, 0.3)
     return box
+
+
+def icons(entry, shown):
+    entry.set_icon_from_icon_name(
+        Gtk.EntryIconPosition.SECONDARY,
+        "view-conceal-symbolic" if shown else "view-reveal-symbolic")
+    return Gtk.Image.new_from_icon_name("docment-save", Gtk.IconSize.MENU)
