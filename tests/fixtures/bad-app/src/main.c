@@ -15,6 +15,7 @@ build (GtkWidget *parent)
   GtkWidget *img = gtk_image_new_from_icon_name ("document-opn", GTK_ICON_SIZE_BUTTON);
   GdkWindow *w; Window xid = GDK_WINDOW_XID (w);
   gtk_container_set_border_width (GTK_CONTAINER (box), 13);
+  gtk_widget_set_margin_top (box, 5);
   xfconf_channel_set_bool (ch, "no-slash", TRUE);
   gtk_widget_set_tooltip_text (img, "Open a document");
   (void) _("Enable the thing");

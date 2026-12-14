@@ -12,9 +12,7 @@
 The freedesktop-name allow list shipped here is `reference/freedesktop-icon-names.txt`
 (288 names, extracted from specifications.freedesktop.org/icon-naming-spec on 2026-12-14).
 Default xsettings icon theme is `Adwaita` (`xfce4-settings/xfsettingsd/xsettings.xml:11`).
-Elementary-xfce / Papirus: both are freedesktop-compliant themes users install;
-their exact coverage was not verified here, so never rely on a name that is
-only in one of them.
+Coverage measured 2026-12-14 by file-name match (any size, any context, `-symbolic` counted) against the 288 freedesktop names: elementary-xfce (shimmerproject/elementary-xfce `ce92f51`) lacks 1 (`flag-aa`); Papirus (`e37bfc31`) lacks 5 (`accessories-screenshot-tool`, `emblem-synchronized`, `flag-aa`, `sync-error`, `sync-synchronizing`); the Adwaita copy on the test host (Ubuntu package, version not recorded) lacks 24 (`applications-accessories|development|internet|office|other`, `preferences-desktop` + `-multimedia|-peripherals|-personal|-theme`, `mail-mark-read|unread`, `mail-signed(-verified)`, `emblem-downloads|mail|synchronized`, `sync-error|synchronizing`, `accessories-screenshot-tool`, `system-software-update`, `text-x-generic-template`, `utilities-system-monitor`, `flag-aa`). Of 122 strings extracted from core-app source (`*icon_name*` call sites and glade `icon_name` properties in thunar, terminal, mousepad, ristretto, settings, panel, xfdesktop, appfinder, screenshooter, whiskermenu, libxfce4ui; 6 are not icons: `icon`, `info`, `menu`, `sensitive`, `symbolic`, `thunar-custom-icon-name`), Adwaita lacks the `org.xfce.*` application/panel icons (they come from hicolor installed by each Xfce package), elementary-xfce lacks `org.xfce.panel.systray`, `org.xfce.panel.whiskermenu`, `org.xfce.settings.preferred-applications`, `xfce4-color-settings`, `xfce4-logo`, `xfce4-whiskermenu`, and Papirus only `org.xfce.settings.preferred-applications`. Provide a hicolor fallback for your own app icon and use freedesktop names for everything else. Not checked: pixel rendering, symbolic recolouring.
 
 ## Application icon design (wiki `design/start`)
 

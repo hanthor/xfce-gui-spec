@@ -32,10 +32,12 @@ All repos: `git clone --depth 1 https://gitlab.xfce.org/<namespace>/<project>.gi
 - https://www.xfce.org/about/news, `/about/tour420`
 - https://docs.xfce.org/contribute/translate/start (Transifex)
 - https://specifications.freedesktop.org/icon-naming-spec/latest/ (288 names -> `reference/freedesktop-icon-names.txt`)
-- API reference **pages on developer.xfce.org were not read page-by-page**; signatures were taken from the headers in the clones above, which is stricter.
+- developer.xfce.org API pages: 175 pages of libxfce4ui, libxfce4util, xfconf, xfce4-panel, thunar, libxfce4windowing(ui), garcon crawled 2026-12-14 and compared with the headers (`reference/open-questions.md` #11).
+- https://wiki.xfce.org/style/dialog-spacing, `/xfwl4_faq`, `/releng/wayland_roadmap`, `/releng/4.22/roadmap` (2026-12-14, `?do=export_raw`); gitlab.xfce.org REST API (tags, branches, issue search); package indexes archive.ubuntu.com (noble, noble-updates, resolute) and deb.debian.org (trixie, sid); github.com/actions/runner-images README.
+- Added clones: xfwm4 `271ad9a` (4.20.0-dev), xfdesktop `3333b3d` (4.21.1-dev), shimmerproject/elementary-xfce `ce92f51`, PapirusDevelopmentTeam/papirus-icon-theme `e37bfc31` (tree listing only).
 - Flathub manifests: github.com/flathub/org.xfce.mousepad, org.xfce.ristretto (`master`, 2026-12-14)
 
 ## Build verification environment
 
 Fedora 45 container (podman): meson 1.12.1, gtk3 3.24.52, libxfce4ui/xfconf/xfce4-panel/Thunar 4.20.x, vala 0.56.19, PyGObject. `scripts/verify-templates.sh --smoke` built all templates and ran the C app under Xvfb + dbus.
-Not verified: Debian/Ubuntu/Arch builds, Xfce < 4.20 runtime behaviour, panel plugin loading inside a live panel, Thunar loading the extension, Orca/AT-SPI behaviour.
+Also built in an ubuntu:24.04 podman container (Xfce 4.18.4, GTK 3.24.41, meson 1.3.2): C, panel-plugin, thunarx, Python lanes and the C smoke run pass; Vala lane cannot (no `.vapi` packaged). Not verified: Arch builds, Xfce < 4.18 runtime behaviour, panel plugin loading inside a live panel, Thunar loading the extension, Orca/AT-SPI behaviour.

@@ -1,7 +1,8 @@
 # Spacing tokens (GTK3, Xfce)
 
-Xfce has **no spacing spec**. The numbers below are measured from the audited
-apps (see `reference/sources.md` for commits) and from the two official wiki
+Xfce has no spacing spec in a HIG, but one informal wiki page exists:
+`wiki.xfce.org/style/dialog-spacing` ("a sort of informal mini-HIG ... that we try to use", written for the 4.6 GTK2 settings dialogs): toplevel border-width 6, notebook-page border-width 12, VBox spacing 6, HBox spacing 12, button-box spacing 12 ("not sure"), table column-spacing 12 / row-spacing 6 / border 0, sub-option indentation left 12 + bottom 6. It confirms the 6/12 pair and the 12 indent; **the 18 group gap is not in the wiki** (measured only). The numbers below are measured from the audited
+apps (see `reference/sources.md` for commits) and from the wiki
 pages. Rule: use the 6/12 pair everywhere, 18 between groups, panel plugins
 are the exception.
 

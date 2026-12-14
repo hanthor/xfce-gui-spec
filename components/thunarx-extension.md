@@ -28,4 +28,4 @@ Gotchas:
 - The module is loaded into Thunar's process: never block the main loop; spawn with `xfce_spawn` or `g_spawn_async`.
 - Menu mnemonic labels (`_Extract Here`) and `dngettext` for plural tooltips (tap-provider.c:419-426).
 - Extensions depend on `thunarx-3` (GTK3). A GTK4 Thunar would be an ABI break; none is announced (`reference/version-status.md`).
-- Python: Thunar has no Python extension loader in-tree (nothing found in `thunarx/`); unverified for third-party loaders.
+- Python: Thunar has no Python extension loader in-tree (nothing found in `thunarx/`). A third-party loader exists: Debian/Ubuntu package `thunarx-python` 0.5.2 ("Python bindings for the Thunar file manager", depends on `libthunarx-3-0`; noble, trixie/sid package indexes, 2026-12-14). Its behaviour with Thunar 4.20/4.21 was not tested here.

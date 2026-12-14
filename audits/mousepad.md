@@ -32,7 +32,7 @@ MousepadWindow (GtkApplicationWindow, mousepad-window.c:680)
 - **Where**: `org.xfce.mousepad.gschema.xml:482`; `mousepad-util.c:454-504` (`mousepad_util_set_titlebar`, builds `gtk_header_bar_new` at :483); called by prefs/replace/encoding dialogs (`mousepad-prefs-dialog.c:111`, `mousepad-replace-dialog.c:190`, `mousepad-encoding-dialog.c:240`).
 
 ### Menubar visibility is a persisted preference
-- `menubar-visible` and `menubar-visible-in-fullscreen` (`gschema.xml:426,447`).
+- `menubar-visible` and `menubar-visible-in-fullscreen` (`mousepad/org.xfce.mousepad.gschema.xml:426,447`).
 
 ### Plugins as loadable modules
 - `meson.build:13` plugin directory `$libdir/mousepad/plugins`; `plugins/shortcuts-plugin/shortcuts-plugin.c:485` uses libxfce4ui's `xfce_shortcuts_editor_new_array` for rebindable shortcuts.

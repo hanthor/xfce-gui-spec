@@ -9,7 +9,7 @@
 | Development series | 4.21.x (Thunar 4.21.8, panel 4.21.3, libxfce4ui 4.21.10, xfconf 4.21.2-dev) leading to **Xfce 4.22** | repo `meson.build` versions; tags |
 | 4.22 schedule | pre1 + feature/string freeze **2026-12-15**; pre2 + code freeze 2027-01-15; pre3 optional; final date unset | wiki.xfce.org/releng/4.22/roadmap |
 | Toolkit in master | `gtk+-3.0 >= 3.24.41`, `glib >= 2.80` (Thunar meson.build:22-23); **all 11 audited repos and the 4.22 dependency list use GTK3** | audits; 4.22 roadmap lists "gtk3 >= 3.24.41" |
-| GTK4 | **No GTK4 plan is published.** 4.22 roadmap and Wayland roadmap never mention GTK4; no `gtk4` branches in thunar, libxfce4ui, xfce4-panel, xfce4-settings, xfwm4; no relevant issues. A 2022 mailing-list post called GTK4 "a bigger question ... than Wayland" and floated co-maintaining GTK3 (opinion, not roadmap) | wiki roadmaps; GitLab API branch/issue search; mail.xfce.org/pipermail/xfce/2022-March/037541.html |
+| GTK4 | **No GTK4 plan is published; nothing is decided.** Decided/stated by Xfce: GTK3 everywhere in 4.22 (`gtk3 >= 3.24.41` dependency list), X11 is kept (xfwl4 FAQ: "no plans currently to drop support"), the only new component is the Rust compositor xfwl4. Speculation only: any GTK4 migration (a 2021 xfdesktop request #120 and a 2025 xfce4-settings request #595 about listing GTK4 themes are user wishes; xfce4-settings syncs dark mode/colour scheme for GTK4 apps, theme-schedule.c:124,330). Mousepad carries comments about a future GTK+ 4 menubar API (mousepad-window.c:1084) but builds against GTK3.  4.22 roadmap and Wayland roadmap never mention GTK4; no `gtk4` branches in thunar, libxfce4ui, xfce4-panel, xfce4-settings, xfwm4; no relevant issues. A 2022 mailing-list post called GTK4 "a bigger question ... than Wayland" and floated co-maintaining GTK3 (opinion, not roadmap) | wiki roadmaps; GitLab API branch/issue search; mail.xfce.org/pipermail/xfce/2022-March/037541.html |
 | Build system | meson everywhere (no autotools in master); 4.22 notes "port to meson in progress" is already reflected in the repos | repos; roadmap |
 | exo | being removed: "dependency removed from all core components, final 4.22.0 release" | 4.22 roadmap |
 | Wayland (4.20) | "experimental Wayland support for most components"; `startxfce4 --wayland`; xfwm4 does **not** run on Wayland; missing: workspaces, some systray icons, keyboard/mouse settings, area/active-window screenshots | xfce.org/about/tour420 |
@@ -27,5 +27,5 @@
 ## Not verified here
 
 - Whether any private GTK4 experiments exist outside gitlab.xfce.org.
-- Exact 4.22 final date.
-- That 4.22pre1 was actually tagged on 2026-12-15 (the date was one day in the future when checked).
+- Exact 4.22 final date: roadmap shows `??.??.??`; The Register's "first prerelease Dec 15, second Jan 15, third optional" repeats the wiki and adds no date.
+- That 4.22pre1 was tagged on 2026-12-15: re-checked 2026-12-14 (host clock Mon Dec 14 03:39 UTC): no `4.22` tag in xfce4-panel, thunar or xfce4-dev-tools, the roadmap's `xfce_4.22pre1` coordination page does not exist yet, and the release TODO list is still unchecked. Cannot be confirmed before the date.

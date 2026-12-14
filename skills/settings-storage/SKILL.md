@@ -24,4 +24,6 @@ Steps for Xfconf:
 6. System-wide defaults: ship `xfconf/xfce-perchannel-xml/<channel>.xml` in `$datadir`/`$sysconfdir/xdg/xfce4/...`; the per-user file overrides.
 7. Lockdown: Xfconf supports per-property locking (`xfconf/docs/spec/lockdown-behavior.txt`); `xfce_kiosk_new ("myapp")` for kiosk feature gating.
 
+GSettings redirect: xfconf builds a GIO module (`-Dgsettings-backend`, default true, meson_options.txt:51-55) that registers the backend name `xfconf` (xfconf-giomodule.c:34) and stores every key in channel `gsettings` (xfconf-gsettings-backend.c:317). A GSettings app can therefore be pointed at Xfconf with the standard GIO selector `GSETTINGS_BACKEND=xfconf` (GIO mechanism; running it end to end was not tested here). Do not depend on it: it is opt-in per process.
+
 Anti-patterns: GSettings/dconf as the only store in an Xfce-only app; storing paths without `g_get_user_config_dir`; reading Xfconf in a tight loop instead of caching via `notify`.

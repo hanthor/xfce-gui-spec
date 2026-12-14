@@ -15,6 +15,7 @@ Target: GTK 3.24 + libxfce4ui-2, Xfce 4.20 API ([reference/version-status.md](re
 |--------------|-------|
 | Start a new app | [skills/quick-start](skills/quick-start/SKILL.md), [skills/language-lanes](skills/language-lanes/SKILL.md) |
 | Audit/review an app | [skills/hig-audit](skills/hig-audit/SKILL.md), `scripts/lint-app.sh` |
+| Match the core apps' look exactly | [skills/xfce-look-and-feel](skills/xfce-look-and-feel/SKILL.md), [reference/core-app-conventions.md](reference/core-app-conventions.md) |
 | Be "native" (the philosophy) | [skills/xfce-native-ness](skills/xfce-native-ness/SKILL.md) |
 | Window chrome / menus / toolbar / CSD | [skills/window-chrome](skills/window-chrome/SKILL.md) |
 | Shortcuts | [skills/keyboard-accelerators](skills/keyboard-accelerators/SKILL.md) |

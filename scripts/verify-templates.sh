@@ -26,9 +26,11 @@ lane() { # name, dir, pkg-config deps...
 lane c-app c-app gtk+-3.0 libxfce4ui-2 libxfconf-0 libxfce4util-1.0
 lane panel-plugin panel-plugin gtk+-3.0 libxfce4panel-2.0 libxfce4ui-2 libxfconf-0
 lane thunarx-extension thunarx-extension gtk+-3.0 thunarx-3 libxfce4util-1.0
-if command -v valac >/dev/null 2>&1; then
+# Debian/Ubuntu (noble, trixie) do not ship libxfce4ui-2.vapi / libxfconf-0.vapi: skip instead of fail.
+have_vapi() { find /usr/share/vala* /usr/local/share/vala* -name 'libxfce4ui-2.vapi' 2>/dev/null | grep -q .; }
+if command -v valac >/dev/null 2>&1 && have_vapi; then
   lane vala vala gtk+-3.0 libxfce4ui-2 libxfconf-0
-else echo "skip  vala (valac not installed)"; fi
+else echo "skip  vala (valac or the Xfce .vapi files missing; Debian/Ubuntu do not package them)"; fi
 
 if python3 -I -c 'import gi; gi.require_version("Gtk","3.0"); gi.require_version("Xfconf","0"); gi.require_version("Libxfce4ui","2.0")' 2>/dev/null; then
   if python3 -I -m py_compile "$ROOT/templates/python/hello_demo.py"; then echo "ok    python (compiles, typelibs present)"; built=$((built+1)); else echo "FAIL  python"; failed=$((failed+1)); fi

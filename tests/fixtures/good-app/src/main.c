@@ -78,6 +78,7 @@ action_preferences (Hello *hello)
 
   grid = gtk_grid_new ();
   gtk_container_set_border_width (GTK_CONTAINER (grid), 12);
+  gtk_widget_set_margin_top (grid, 3);   /* 3 is used by Thunar, Mousepad, xfce4-settings, xfdesktop (reference/core-app-conventions.md) */
   gtk_grid_set_row_spacing (GTK_GRID (grid), 6);
   gtk_grid_set_column_spacing (GTK_GRID (grid), 12);
   gtk_box_pack_start (GTK_BOX (gtk_dialog_get_content_area (GTK_DIALOG (dialog))), grid, TRUE, TRUE, 0);

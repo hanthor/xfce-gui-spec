@@ -9,7 +9,7 @@ Pattern used by every dialog in `xfce4-settings/dialogs/*`:
    `<requires lib="libxfce4ui-2" version="4.13"/>` (`:5`).
 2. `main.c` loads it, binds widgets to Xfconf with `xfconf_g_property_bind`
    (appearance `main.c:1696` `/Xfce/SyncThemes` -> `GtkSwitch`), and reacts
-   to external changes through the channel's `property-changed` signal (`main.c:1153`).
+   to external changes through the channel's `property-changed` signal (appearance `main.c:2856`).
 3. Embeddable: the same `main.c` takes `--socket-id` and, on X11, reparents
    `plug-child` into a `GtkPlug` so the Settings Manager can show it inline
    (`main.c:92-95, 2863-2870`); otherwise it shows the stand-alone dialog.

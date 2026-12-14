@@ -21,6 +21,7 @@ Every file in the library. Router: [SKILL.md](SKILL.md). Intent lookup: [referen
 - [skills/thunar-extension](skills/thunar-extension/SKILL.md): Skill: Thunar extension
 - [skills/wayland-x11](skills/wayland-x11/SKILL.md): Skill: X11-first, Wayland-aware
 - [skills/window-chrome](skills/window-chrome/SKILL.md): Skill: Window chrome
+- [skills/xfce-look-and-feel](skills/xfce-look-and-feel/SKILL.md): Skill: Xfce look and feel
 - [skills/xfce-native-ness](skills/xfce-native-ness/SKILL.md): Skill: Xfce native-ness
 
 ## Components
@@ -40,6 +41,7 @@ Every file in the library. Router: [SKILL.md](SKILL.md). Intent lookup: [referen
 ## Tokens
 
 - [tokens/icons.md](tokens/icons.md): Icon tokens
+- [tokens/shortcuts.md](tokens/shortcuts.md): Desktop-level default shortcuts
 - [tokens/sizing.md](tokens/sizing.md): Sizing tokens
 - [tokens/spacing.md](tokens/spacing.md): Spacing tokens (GTK3, Xfce)
 - [tokens/strings.md](tokens/strings.md): UI string tokens
@@ -63,6 +65,18 @@ Every file in the library. Router: [SKILL.md](SKILL.md). Intent lookup: [referen
 ## Reference
 
 - [reference/anti-patterns.md](reference/anti-patterns.md): Anti-patterns and release checklist
+- [reference/core-app-conventions.md](reference/core-app-conventions.md): Core-app house style (measured)
+- [reference/core-apps/mousepad.md](reference/core-apps/mousepad.md): Core app: Mousepad
+- [reference/core-apps/ristretto.md](reference/core-apps/ristretto.md): Core app: Ristretto
+- [reference/core-apps/thunar.md](reference/core-apps/thunar.md): Core app: Thunar
+- [reference/core-apps/whiskermenu.md](reference/core-apps/whiskermenu.md): Core app: Whisker Menu (xfce4-whiskermenu-plugin)
+- [reference/core-apps/xfce4-appfinder.md](reference/core-apps/xfce4-appfinder.md): Core app: Application Finder
+- [reference/core-apps/xfce4-panel.md](reference/core-apps/xfce4-panel.md): Core app: Xfce Panel (xfce4-panel + bundled plugins)
+- [reference/core-apps/xfce4-screenshooter.md](reference/core-apps/xfce4-screenshooter.md): Core app: Screenshot (xfce4-screenshooter)
+- [reference/core-apps/xfce4-settings.md](reference/core-apps/xfce4-settings.md): Core app: Xfce Settings (manager, dialogs, settings editor)
+- [reference/core-apps/xfce4-terminal.md](reference/core-apps/xfce4-terminal.md): Core app: Xfce Terminal
+- [reference/core-apps/xfdesktop.md](reference/core-apps/xfdesktop.md): Core app: Xfdesktop (desktop icons, menus, wallpaper)
+- [reference/open-questions.md](reference/open-questions.md): Open questions: resolved and still unknown
 - [reference/freedesktop-icon-names.txt](reference/freedesktop-icon-names.txt): Freedesktop icon-naming spec names, one per line
 - [reference/hig-wiki.md](reference/hig-wiki.md): What official Xfce UI guidance exists
 - [reference/intent-map.md](reference/intent-map.md): Intent map: "how do I ... in Xfce?"
@@ -75,5 +89,5 @@ Every file in the library. Router: [SKILL.md](SKILL.md). Intent lookup: [referen
 
 ## Scripts
 
-- `scripts/lint-app.sh`, `scripts/check-icons.sh`, `scripts/verify-templates.sh`, `scripts/counts.sh`, `scripts/validate-repo.py`
+- `scripts/verify-citations.py`, `scripts/lint-app.sh`, `scripts/check-icons.sh`, `scripts/verify-templates.sh`, `scripts/counts.sh`, `scripts/validate-repo.py`
 - Test fixtures: `tests/fixtures/bad-app` (must fail lint), `tests/fixtures/good-app` (must pass)

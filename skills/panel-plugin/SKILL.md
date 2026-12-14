@@ -13,7 +13,7 @@ description: Create an Xfce panel plugin (libxfce4panel-2.0) in C with meson: re
    - [ ] `orientation-changed` rotates labels in vertical mode (270)
    - [ ] eventbox invisible, `add_action_widget` set, container border 1/2px
    - [ ] settings in Xfconf property base, not a private dotfile (sample plugin's rc approach is legacy)
-   - [ ] configure dialog = `XfceTitledDialog`, `block_menu`/`unblock_menu`, instant apply, no modal
+   - [ ] configure dialog = `XfceTitledDialog`, one dialog (present it again if open; `block_menu` is deprecated since 4.21.1), instant apply, no modal
    - [ ] no About item unless useful; no Help context-menu item
    - [ ] translations: `xfce_textdomain` in construct
    - [ ] no X11-only calls without `GDK_IS_X11_DISPLAY` guard (`skills/wayland-x11/SKILL.md`)

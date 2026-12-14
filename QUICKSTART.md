@@ -2,7 +2,7 @@
 
 Environment used for verification: Fedora 45 container, Xfce 4.20.x dev packages, GTK 3.24.52, meson 1.12.1, Vala 0.56.19.
 Install (Fedora): `dnf install meson gcc gettext gtk3-devel libxfce4ui-devel libxfce4util-devel xfconf-devel xfce4-panel-devel Thunar-devel vala python3-gobject`.
-Debian/Ubuntu package names are unverified. Everything below is automated by `scripts/verify-templates.sh --smoke`.
+Install (Debian/Ubuntu, verified on ubuntu:24.04 with Xfce 4.18.4): `apt install meson ninja-build gcc gettext libgtk-3-dev libxfce4ui-2-dev libxfce4util-dev libxfconf-0-dev libxfce4panel-2.0-dev libthunarx-3-dev python3-gi gir1.2-xfconf-0 gir1.2-libxfce4ui-2.0`. The Vala lane needs the Xfce `.vapi` files, which Debian/Ubuntu do not ship (Fedora does). Everything below is automated by `scripts/verify-templates.sh --smoke`.
 
 ## Lane 1: C + meson (primary)
 

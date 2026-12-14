@@ -126,8 +126,8 @@ hits=$(g "#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b[^0-9a-zA-Z]|rgba?\(" --include='*.
 report_hits "$hits" "use theme colours (GtkStyleContext lookups, named colours like @theme_fg_color); never hard-code (tokens/icons.md palette is for icon art only)" 8
 
 section "Spacing off the 6/12 scale"
-bad_sp=$(g "(gtk_box_new|gtk_grid_set_(row|column)_spacing|gtk_container_set_border_width|gtk_widget_set_margin_[a-z]+) *\([^,]+, *([0-9]+)\)" "${code[@]}" | grep -oE '^[^:]+:[0-9]+:.*' | awk '{ if (match($0, /, *[0-9]+\)/)) { v=substr($0, RSTART+1, RLENGTH-2); gsub(/[ )]/, "", v); if (v !~ /^(0|1|2|4|6|8|12|18|24)$/) print $0 } }')
-report_hits "$bad_sp" "allowed: 0 1 2 4 6 8 12 18 24 (6/12 dominant, 18 between groups; tokens/spacing.md)" 8
+bad_sp=$(g "(gtk_box_new|gtk_grid_set_(row|column)_spacing|gtk_container_set_border_width|gtk_widget_set_margin_[a-z]+) *\([^,]+, *([0-9]+)\)" "${code[@]}" | grep -oE '^[^:]+:[0-9]+:.*' | awk '{ if (match($0, /, *[0-9]+\)/)) { v=substr($0, RSTART+1, RLENGTH-2); gsub(/[ )]/, "", v); if (v !~ /^(0|1|2|3|4|6|8|12|18|24)$/) print $0 } }')
+report_hits "$bad_sp" "allowed: 0 1 2 3 4 6 8 12 18 24 (6/12 dominant, 18 between groups; tokens/spacing.md)" 8
 
 section "Strings and i18n"
 hits=$(g "(gtk_label_new|gtk_button_new_with_label|gtk_button_new_with_mnemonic|gtk_check_button_new_with_(label|mnemonic)|gtk_window_set_title|gtk_widget_set_tooltip_text|gtk_menu_item_new_with_(label|mnemonic)) *\(\s*[a-z_>()-]*,? *\"[^\"]*[A-Za-z]{3}[^\"]*\"" "${code[@]}" | grep -vE '_\(|N_\(|C_\(|Q_\(' | grep -vE '\("[a-z0-9_.:-]+"\)')

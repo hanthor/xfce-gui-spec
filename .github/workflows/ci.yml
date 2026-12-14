@@ -29,8 +29,8 @@ jobs:
           scripts/lint-app.sh tests/fixtures/good-app
           for t in templates/*/; do scripts/lint-app.sh "$t"; done
 
-  # UNVERIFIED on GitHub runners: verified only in a Fedora 45 container.
-  # Debian/Ubuntu dev package names may differ; failures here may be package-name issues.
+  # Runs inside a fedora container, so the host runner's packages are irrelevant
+  # (ubuntu-latest is Ubuntu 26.04 per actions/runner-images; the job was never run on GitHub).
   templates-build:
     runs-on: ubuntu-latest
     container: fedora:latest
@@ -44,3 +44,19 @@ jobs:
           xorg-x11-server-Xvfb dbus-daemon dbus-x11 desktop-file-utils
       - name: Build all templates
         run: scripts/verify-templates.sh
+
+  # Native Debian/Ubuntu build. Package names verified against the noble/resolute indexes and
+  # in an ubuntu:24.04 container (reference/open-questions.md); not yet run on a GitHub runner.
+  templates-build-ubuntu:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: >
+          sudo apt-get update -qq && sudo apt-get install -y -qq
+          meson ninja-build gcc pkg-config gettext python3-gi gir1.2-xfconf-0 gir1.2-libxfce4ui-2.0
+          libgtk-3-dev libxfce4ui-2-dev libxfce4util-dev libxfconf-0-dev libxfce4panel-2.0-dev libthunarx-3-dev
+          xvfb dbus-x11 desktop-file-utils
+      - name: Build templates (Vala lane skips: no .vapi in Debian/Ubuntu)
+        run: scripts/verify-templates.sh --smoke

@@ -15,6 +15,7 @@ typedef struct
   GtkWidget *ebox;
   GtkWidget *box;
   GtkWidget *label;
+  GtkWidget *dialog;        /* config dialog while open, else NULL */
   gchar *text;
 } Hello;
 
@@ -55,7 +56,7 @@ hello_configure_response (GtkWidget *dialog, gint response, Hello *hello)
 {
   (void) response;
   gtk_widget_destroy (dialog);
-  xfce_panel_plugin_unblock_menu (hello->plugin);
+  hello->dialog = NULL;
 }
 
 static void
@@ -63,7 +64,13 @@ hello_configure (XfcePanelPlugin *plugin, Hello *hello)
 {
   GtkWidget *dialog, *grid, *label, *entry;
 
-  xfce_panel_plugin_block_menu (plugin);   /* HIG: block the context menu while the dialog is open */
+  /* One dialog per plugin: present it again instead of blocking the menu
+     (xfce_panel_plugin_block_menu is deprecated since 4.21.1, panel issue #937). */
+  if (hello->dialog != NULL)
+    {
+      gtk_window_present (GTK_WINDOW (hello->dialog));
+      return;
+    }
 
   dialog = xfce_titled_dialog_new_with_mixed_buttons (
     _("Hello Plugin"), GTK_WINDOW (gtk_widget_get_toplevel (GTK_WIDGET (plugin))),
@@ -87,6 +94,7 @@ hello_configure (XfcePanelPlugin *plugin, Hello *hello)
   /* Instant-apply: edits land in Xfconf immediately; the plugin reacts via notify::text */
   xfconf_g_property_bind (hello->channel, "/text", G_TYPE_STRING, entry, "text");
 
+  hello->dialog = dialog;
   g_signal_connect (dialog, "response", G_CALLBACK (hello_configure_response), hello);
   gtk_widget_show_all (dialog);
 }

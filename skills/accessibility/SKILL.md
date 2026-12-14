@@ -20,4 +20,5 @@ Checklist:
 - [ ] Do not rely on hover only (tooltips repeat info already in labels).
 - [ ] Panel/status icons: default action on Space/double-click, menu on Shift+F10 (wiki `dev/hig/general`).
 - [ ] Desktop-wide features users enable: Xfce Accessibility settings (sticky/slow/bounce keys, `xfce4-accessibility-settings`; implemented in xfsettingsd `accessibility.c`; on Wayland via the `xfce-accessibility-v1` private protocol, xfce4-settings/protocols/meson.build:6). Do not re-implement those inside an app.
+- [ ] Session side: the Accessibility dialog's "Assistive Technologies" toggle writes Xfconf `xfce4-session` `/general/StartAssistiveTechnologies` and warns "No AT-SPI provider was found" when no `autostart/at-spi-*.desktop` exists (xfce4-settings/dialogs/accessibility-settings/main.c:87-91,112); default shortcut `<Alt><Super>s` launches `orca` (libxfce4ui/libxfce4kbd-private/xfce4-keyboard-shortcuts.xml:29). Orca is not an Xfce component; behaviour with it is unverified.
 - [ ] Test with Orca on X11 and with `accerciser`/`gtk-inspector` (GTK_DEBUG=interactive): not run in this repo.
