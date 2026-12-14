@@ -1,0 +1,12 @@
+{
+  "name": "xfce-gui-spec",
+  "version": "0.1.0",
+  "description": "Build, audit, and improve native Xfce apps (GTK3, libxfce4ui, Xfconf, panel plugins, Thunar extensions) with AI agents: tokens, components, pattern skills, real-app audits, and lint scripts",
+  "keywords": ["pi-package", "xfce", "gtk3", "libxfce4ui", "xfconf", "gui", "design-system"],
+  "author": "hanthor",
+  "license": "Apache-2.0",
+  "repository": "github.com/hanthor/xfce-gui-spec",
+  "pi": {
+    "skills": ["./skills"]
+  }
+}
