@@ -210,6 +210,7 @@ if [ -n "$dfiles" ]; then
     grep -q '^\[Desktop Entry\]' "$d" || continue   # data files that merely share the extension (colour schemes...)
     for k in Name Exec Icon Categories; do grep -qE "^_?$k(\[[^]]+\])?=" "$d" || finding "$d lacks $k="; done
     grep -q "^StartupNotify=true" "$d" || note "$d: no StartupNotify=true"
+    grep -q "^StartupWMClass=" "$d" || note "$d: no StartupWMClass= (panel and task list group windows by it; set it to the window's real class, find it with: xprop WM_CLASS, click the window; skills/wayland-x11/SKILL.md)"
     grep -qE "^Name=.*(Xfce|GTK)" "$d" && finding "$d: Name contains Xfce/GTK (wiki dev/hig/general)"
     if command -v desktop-file-validate >/dev/null 2>&1; then
       tmpd=$(mktemp -d); sed -E 's/^_(Name|Comment|GenericName|Keywords)/\1/' "$d" > "$tmpd/check.desktop"
@@ -219,6 +220,50 @@ if [ -n "$dfiles" ]; then
   done <<< "$dfiles"
 else
   echo "  (no .desktop files)"
+fi
+
+section "AppStream metainfo"
+mfiles=$(find . \( -name '*.metainfo.xml' -o -name '*.appdata.xml' -o -name '*.metainfo.xml.in' -o -name '*.appdata.xml.in' \) -not -path './build/*' -not -path './_build/*' -not -path './.git/*' -not -path './po/*' 2>/dev/null)
+if [ -z "$mfiles" ]; then
+  note "no metainfo file: needed for software centres, Flatpak and distro packaging (skills/packaging/SKILL.md)"
+else
+  mhits=""
+  while IFS= read -r m; do
+    # screenshots served from the project's own repo (raw URLs) must name a file that is in the tree
+    while IFS= read -r nu; do
+      [ -n "$nu" ] || continue
+      ln="${nu%%:*}"; u="${nu#*:}"
+      base="${u##*/}"; base="${base%%\?*}"
+      if [ -n "$(find . -name "$base" -not -path './.git/*' 2>/dev/null | head -1)" ]; then continue; fi
+      case "$u" in
+        */-/raw/*|*/raw/*|*raw.githubusercontent.com/*) mhits="$mhits$m:$ln: screenshot '$base' (from $u) is not in the source tree\n" ;;
+        *) note "$m:$ln: screenshot '$base' not found in the tree (fine if hosted elsewhere; --net checks the URL)" ;;
+      esac
+    done < <(grep -noE '<image[^>]*>[[:space:]]*https?://[^<[:space:]]+' "$m" | sed -E 's/^([0-9]+):.*>[[:space:]]*/\1:/')
+    if command -v appstreamcli >/dev/null 2>&1; then
+      case "$m" in *.in) ;; *) out=$(appstreamcli validate --no-net "$m" 2>&1 | grep -E '^E:' | head -3)
+                               [ -n "$out" ] && mhits="$mhits$m:1: appstreamcli validate: $(printf '%s' "$out" | tr '\n' ' ')\n" ;; esac
+    fi
+  done <<< "$mfiles"
+  report_hits "$(printf '%b' "$mhits" | sed '/^$/d')" "screenshot file names must match files you ship; run appstreamcli validate (skills/packaging/SKILL.md)" 8
+fi
+
+section "AppStream URLs (--net)"
+if [ "$NET" = 0 ]; then
+  echo "  (skipped: pass --net to HEAD-check metainfo screenshot and project URLs)"
+elif ! command -v curl >/dev/null 2>&1; then
+  echo "  (curl not installed - skipped)"
+else
+  nhits=""
+  while IFS= read -r m; do
+    while IFS= read -r nu; do
+      [ -n "$nu" ] || continue
+      ln="${nu%%:*}"; u="${nu#*:}"
+      http=$(curl -sIL --max-time 15 -o /dev/null -w '%{http_code}' -A 'xfce-gui-spec-lint' "$u" 2>/dev/null)
+      case "$http" in 2*|3*) ;; *) nhits="$nhits$m:$ln: $u -> HTTP ${http:-000}\n" ;; esac
+    done < <(grep -noE '<(image|url)[^>]*>[[:space:]]*https?://[^<[:space:]]+' "$m" | sed -E 's/^([0-9]+):.*>[[:space:]]*/\1:/')
+  done <<< "$mfiles"
+  report_hits "$(printf '%b' "$nhits" | sed '/^$/d')" "screenshots and project URLs must resolve (software centres show nothing otherwise); publish them before the release" 8
 fi
 
 section "Icon names"

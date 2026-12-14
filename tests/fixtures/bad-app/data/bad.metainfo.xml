@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <name>Bad</name>
+  <url type="homepage">https://example.invalid/bad</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://gitlab.xfce.org/apps/bad/-/raw/master/data/screenshots/main-window.png</image>
+    </screenshot>
+  </screenshots>
+</component>

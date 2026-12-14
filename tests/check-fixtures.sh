@@ -70,5 +70,16 @@ flagged "bad.py:30: 'view-conceal-symbolic' exists only in GNOME Adwaita"
 flagged "'docment-save' not in freedesktop list (did you mean 'document-save'?)"
 notflagged "exists only in GNOME Adwaita"
 
+# metainfo: a screenshot named in a raw URL must exist in the tree; --net HEAD-checks URLs (.invalid never resolves)
+want "AppStream metainfo" 1
+quiet "AppStream metainfo"
+flagged "data/bad.metainfo.xml:7: screenshot 'main-window.png'"
+net_out=$(scripts/lint-app.sh --net tests/fixtures/bad-app 2>&1)
+if printf '%s\n' "$net_out" | grep -qF "example.invalid/bad -> HTTP 000"; then ok "--net flags an unresolvable URL"; else bad "--net did not flag example.invalid"; fi
+if printf '%s\n' "$all_bad" | grep -qF "skipped: pass --net"; then ok "URL check is off by default"; else bad "URL check ran without --net"; fi
+# StartupWMClass: advisory note when absent, silent when present
+flagged "bad.desktop.in: no StartupWMClass="
+notflagged "StartupWMClass="
+
 printf '\n%s\n' "$([ "$fails" = 0 ] && echo "fixtures: all assertions hold" || echo "fixtures: $fails assertion(s) FAILED")"
 [ "$fails" = 0 ]

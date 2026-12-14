@@ -7,4 +7,5 @@ Exec=hello-demo
 Icon=org.example.HelloDemo
 Terminal=false
 StartupNotify=true
+StartupWMClass=hello-demo
 Categories=GTK;Utility;
