@@ -1,0 +1,46 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Frontmatter, links, index, audit structure
+        run: python3 scripts/validate-repo.py
+      - name: Counts in README are current
+        run: scripts/counts.sh --check
+      - name: shellcheck
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck scripts/*.sh
+
+  lint-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bad fixture must fail
+        run: |
+          if scripts/lint-app.sh tests/fixtures/bad-app; then echo "bad-app unexpectedly passed"; exit 1; fi
+      - name: good fixture and templates must pass
+        run: |
+          scripts/lint-app.sh tests/fixtures/good-app
+          for t in templates/*/; do scripts/lint-app.sh "$t"; done
+
+  # UNVERIFIED on GitHub runners: verified only in a Fedora 45 container.
+  # Debian/Ubuntu dev package names may differ; failures here may be package-name issues.
+  templates-build:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: >
+          dnf install -y meson gcc gettext vala python3 python3-gobject
+          gtk3-devel libxfce4ui-devel libxfce4util-devel xfconf-devel xfce4-panel-devel Thunar-devel
+          xorg-x11-server-Xvfb dbus-daemon dbus-x11 desktop-file-utils
+      - name: Build all templates
+        run: scripts/verify-templates.sh

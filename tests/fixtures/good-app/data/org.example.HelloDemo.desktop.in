@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Hello Demo
+Comment=Minimal Xfce-native GTK3 application
+Exec=hello-demo
+Icon=org.example.HelloDemo
+Terminal=false
+StartupNotify=true
+Categories=GTK;Utility;
