@@ -28,11 +28,14 @@ Conventions copied from Xfce repos:
 | File | Notes |
 |------|-------|
 | `data/<id>.desktop.in` merged with `i18n.merge_file(type: 'desktop')` | `StartupNotify=true`; `Categories` include `GTK`; settings tools add `X-XFCE-SettingsDialog` and `OnlyShowIn=XFCE;` (appearance `.desktop.in`) |
-| `<id>.appdata.xml.in` (metainfo) | present in mousepad, screenshooter; validate with `appstreamcli validate` (not run here) |
+| `<id>.appdata.xml.in` (metainfo) | present in mousepad, screenshooter; validate with `appstreamcli validate --no-net` (the lint runs it when installed) and check that screenshot files named in `<image>` URLs exist in the repo and the URLs resolve (`scripts/lint-app.sh --net`, off by default) |
+| `StartupWMClass=` in the `.desktop` | needed when the window class differs from the desktop id; find it with `xprop WM_CLASS` ([wayland-x11](../wayland-x11/SKILL.md) rule 8) |
 | icons | `icons/hicolor/{16..128}x{N}/apps/<id>.png|svg`; follow `tokens/icons.md` |
 | `po/POTFILES.in`, `LINGUAS` | include every file with `_(`/`N_(` |
 
 ## Flatpak
+
+**GNOME runtime has no libxfce4ui.** Verified 2026-12-14 by searching the installed `org.gnome.Platform` and `org.gnome.Sdk` 49, 50 and 51 for `*xfce4ui*`, `*xfconf*`, `*libxfce4util*` (no file in any; GTK 3.24.32 is present in all six): an app built on `org.gnome.Platform` cannot use `XfceTitledDialog`, `xfce_titled_dialog_*`, `xfce_spawn`, or the `Xfce.TitledDialog` GI binding, and Xfconf from the runtime does not exist either. Options: build libxfce4util, xfconf and libxfce4ui as modules (what the Mousepad and Ristretto manifests do on `org.freedesktop.Platform`), switch to the freedesktop runtime plus your own GTK3 module, or fall back to `Gtk.Dialog` with the same layout rules and keep the Xfce widget on the native build. A Python app that guards `gi.require_version("Xfce4ui"...)` in a try/except and degrades is the cheap route. (`org.freedesktop.Platform` 26.08 also has none; checked the same way.)
 
 Real manifests: `github.com/flathub/org.xfce.mousepad` and `org.xfce.ristretto`
 (fetched 2026-12-14): runtime **`org.freedesktop.Platform` `26.08`**, not the GNOME

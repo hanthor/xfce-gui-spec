@@ -15,7 +15,7 @@ jobs:
       - name: shellcheck
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-          shellcheck scripts/*.sh
+          shellcheck scripts/*.sh tests/*.sh
 
   lint-fixtures:
     runs-on: ubuntu-latest
@@ -24,6 +24,8 @@ jobs:
       - name: bad fixture must fail
         run: |
           if scripts/lint-app.sh tests/fixtures/bad-app; then echo "bad-app unexpectedly passed"; exit 1; fi
+      - name: Every lint rule fires on bad-app and stays silent on good-app
+        run: tests/check-fixtures.sh
       - name: good fixture and templates must pass
         run: |
           scripts/lint-app.sh tests/fixtures/good-app

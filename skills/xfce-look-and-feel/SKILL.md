@@ -25,6 +25,6 @@ Numbers and evidence: [core-app-conventions](../../reference/core-app-convention
 - [ ] 12/6 grid and 6/12/18 spacing only (3 is tolerated); `scripts/lint-app.sh` clean
 - [ ] Group headings are bold frame labels, not custom widgets
 - [ ] Preferences apply instantly; Close, never OK/Apply (Apply only for slow/simultaneous changes such as display)
-- [ ] Destructive confirmations: action-named button, safe default (the core apps are inconsistent here; do better, see HIG-vs-practice)
+- [ ] Destructive confirmations: action-named button and the safe choice as default (the core apps are inconsistent here; do better). Core apps do not use the `destructive-action` class; a new app MAY add it to the confirming button (Greybird defines it) but never instead of the action name or the safe default ([rule](../../reference/core-app-conventions.md))
 - [ ] Menus: Title Case with mnemonics, ASCII `...` for dialogs as the core apps do ([tokens/strings.md](../../tokens/strings.md))
 - [ ] Compare against the nearest core app file before inventing a value

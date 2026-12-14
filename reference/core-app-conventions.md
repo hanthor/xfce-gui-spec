@@ -20,6 +20,8 @@ Evidence: [reference/core-apps/](core-apps/) (one file per app, each fact cited 
 | 12 | Application commands in one action table with accel path | `XfceGtkActionEntry` | Thunar, terminal, (Ristretto, Mousepad use GtkUIManager/GAction) | M |
 | 13 | Terminal-hosting apps use Ctrl+Shift for own commands | Ctrl+Shift+T/N/W/Q/C/V/F/S; zoom and tab-switch stay plain Ctrl | terminal only (Thunar uses plain Ctrl) | L (code only) |
 | 14 | CSS classes `suggested-action`, `destructive-action`, `dim-label` essentially unused | Thunar `suggested-action` x1; all others 0 | Thunar, Ristretto, xfce4-settings | M |
+
+**One rule for `destructive-action` (resolves the earlier conflict with `skills/xfce-look-and-feel`):** the core apps do not use it, so a finding against *a core app or a patch to one* is never "missing destructive-action". A **new app MAY use it** on the confirming button of an irreversible action, because the theme the Xfce default ships supports it (verified 2026-12-14: `greybird-gtk-theme 3.23.3` `gtk-3.0/gtk.css` has 22 `destructive-action` rules; Adwaita defines it too) and it adds a second cue beyond the label. Never rely on it alone: the button must still be named for the action ("_Delete", not "OK") and the safe choice must be the default, and on a theme that does not define the class the button is merely plain, so nothing breaks. `scripts/lint-app.sh` neither requires nor flags it.
 | 15 | Secondary text via Pango markup, not theme class | `<span alpha="70%">` (appfinder), bold `weight` spans (settings 31, screenshooter 7) | appfinder, settings, screenshooter, terminal | M |
 | 16 | Panel icon size | auto from `size/nrows`: <20 -> 12, <28 -> 16, <36 -> 24, <42 -> 32, else width-4 (xfce-panel-plugin.c:2118-2127); default panel 26 px with 16 px icons | panel + plugins | M |
 | 17 | Popup menus (Whisker) | 6 px everywhere, 6 px resize ring, icons 32 launcher / 24 category | Whisker, appfinder (border 6, spacing 6) | M |
@@ -38,7 +40,7 @@ Off-scale values really present in core apps: 3 (Thunar x9, Mousepad, settings, 
 | Panel plugin container border 1px (<26) / 2px | wiki `dev/hig/panel-plugins` | not implemented in xfce4-panel or Whisker: panel CSS gives every plugin button `padding: 1px` and min 16x16 (xfce-panel-convenience.c:67); default panel size is 26 |
 | Plugin label padding 2px | same | 2 px only in the applications-menu box |
 | Utility windows: apply instantly (no OK/Apply) | wiki `dev/hig/general` | followed, except xfce4-settings Display (explicit Apply plus 10 s revert) and screenshooter (OK/Cancel wizard) |
-| Destructive actions: safe default | GNOME HIG 2.0 (wiki defers to it) | Thunar delete and terminal close-confirm default to the destructive button; no `destructive-action` styling anywhere |
+| Destructive actions: safe default | GNOME HIG 2.0 (wiki defers to it) | Thunar delete and terminal close-confirm default to the destructive button; no `destructive-action` styling anywhere (rule for new apps: see the note under row 14) |
 | Dialog titles describe the action | GNOME HIG | Thunar "Attention"/"Error"; Mousepad "Save Changes" for a reload |
 | Hard-coded colours never | `tokens/icons.md` palette note | Mousepad root warning `#b4254b`/`#fefefe` (mousepad-window.c:1175), Ristretto thumbnail bar `#c1d2ee`/`#316ac5`, xfdesktop label plate (opt-in) |
 | Stock icon names removed from GTK 3 | GTK | `gtk-cancel`/`gtk-ok`/`gtk-apply` still used by terminal, Ristretto and others (lint treats `GTK_STOCK` as a finding, not these strings) |

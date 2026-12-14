@@ -15,7 +15,7 @@ A library of verified, short skills, tokens, component notes and real-app audits
 | Components | 11 | `components/` |
 | Token files | 6 | `tokens/` |
 | Real-app audits | 11 | `audits/` |
-| Reference files | 8 | `reference/` |
+| Reference files | 9 | `reference/` |
 | Compiling templates | 5 | `templates/` |
 | Scripts | 6 | `scripts/` |
 <!-- counts:end -->
@@ -26,7 +26,7 @@ A library of verified, short skills, tokens, component notes and real-app audits
 
 - Agents: start at [SKILL.md](SKILL.md); everything is listed in [INDEX.md](INDEX.md).
 - Humans: [ONBOARD.md](ONBOARD.md), then [QUICKSTART.md](QUICKSTART.md).
-- Check an app: `scripts/lint-app.sh path/to/src`, `scripts/check-icons.sh path/to/src`. Fixtures prove the lint can fail: `tests/fixtures/bad-app`.
+- Check an app: `scripts/lint-app.sh path/to/src`, `scripts/check-icons.sh path/to/src`. `--net` also HEAD-checks metainfo URLs; `--all` lists every hit; the summary at the end gives exact hits per rule. Fixtures prove each rule can fail and stay quiet: `tests/fixtures/{bad,good}-app`, asserted by `tests/check-fixtures.sh` (run in CI).
 - Install as a pi package: `package.json` exposes `./skills`.
 
 ## Layout

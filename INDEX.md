@@ -78,6 +78,7 @@ Every file in the library. Router: [SKILL.md](SKILL.md). Intent lookup: [referen
 - [reference/core-apps/xfdesktop.md](reference/core-apps/xfdesktop.md): Core app: Xfdesktop (desktop icons, menus, wallpaper)
 - [reference/open-questions.md](reference/open-questions.md): Open questions: resolved and still unknown
 - [reference/freedesktop-icon-names.txt](reference/freedesktop-icon-names.txt): Freedesktop icon-naming spec names, one per line
+- [reference/icons-adwaita-only.txt](reference/icons-adwaita-only.txt): icon names present in GNOME Adwaita but absent from elementary-xfce and Humanity (used by `check-icons.sh`)
 - [reference/hig-wiki.md](reference/hig-wiki.md): What official Xfce UI guidance exists
 - [reference/intent-map.md](reference/intent-map.md): Intent map: "how do I ... in Xfce?"
 - [reference/sources.md](reference/sources.md): Sources and snapshot
