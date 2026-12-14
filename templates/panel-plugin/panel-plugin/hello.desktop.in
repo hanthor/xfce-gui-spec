@@ -1,0 +1,9 @@
+[Xfce Panel]
+Type=X-XFCE-PanelPlugin
+Name=Hello Plugin
+Comment=Minimal Xfce panel plugin
+Icon=help-about
+X-XFCE-Module=hello
+X-XFCE-Internal=false
+X-XFCE-Unique=false
+X-XFCE-API=2.0
