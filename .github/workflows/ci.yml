@@ -58,5 +58,5 @@ jobs:
           meson ninja-build gcc pkg-config gettext python3-gi gir1.2-xfconf-0 gir1.2-libxfce4ui-2.0
           libgtk-3-dev libxfce4ui-2-dev libxfce4util-dev libxfconf-0-dev libxfce4panel-2.0-dev libthunarx-3-dev
           xvfb dbus-x11 desktop-file-utils
-      - name: Build templates (Vala lane skips: no .vapi in Debian/Ubuntu)
+      - name: "Build templates (Vala lane skips: no .vapi in Debian/Ubuntu)"
         run: scripts/verify-templates.sh --smoke
