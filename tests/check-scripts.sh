@@ -21,6 +21,7 @@ mk() {
   echo '# components' > "$d/components/README.md"
   echo '# spacing' > "$d/tokens/spacing.md"
   echo 'icon-a' > "$d/reference/icons.txt"
+  # shellcheck disable=SC2016
   printf '# audit\n## Window architecture\n## Key patterns\n## Vitals\n## Novel findings\n**Commit**: `abc1234`\n' > "$d/audits/app.md"
   echo '# audits' > "$d/audits/README.md"; echo '# template' > "$d/audits/TEMPLATE.md"
   printf '%s\n' skills/alpha/SKILL.md components/button.md tokens/spacing.md audits/app.md reference/icons.txt > "$d/INDEX.md"
@@ -53,6 +54,7 @@ expect_err "root SKILL.md over 80 lines" "$d" "SKILL.md exceeds 80 lines"
 d=$(mk broken-link); echo '[gone](missing.md)' >> "$d/components/button.md"
 expect_err "broken relative link" "$d" "components/button.md: broken link -> missing.md"
 
+# shellcheck disable=SC2016
 d=$(mk ok-links); printf '[web](https://example.org) [anchor](#x) [self](button.md#top)\n```\n[fenced](nowhere.md)\n```\n' >> "$d/components/button.md"
 out=$(validate "$d"); rc=$?
 if [ "$rc" = 0 ]; then ok "validate-repo: URLs, anchors and fenced links are not checked"; else bad "validate-repo: valid links rejected: $out"; fi
