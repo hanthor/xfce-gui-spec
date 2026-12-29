@@ -3,11 +3,16 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Frontmatter, links, index, audit structure
         run: python3 scripts/validate-repo.py
       - name: Counts in README are current
@@ -20,7 +25,9 @@ jobs:
   lint-fixtures:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: bad fixture must fail
         run: |
           if scripts/lint-app.sh tests/fixtures/bad-app; then echo "bad-app unexpectedly passed"; exit 1; fi
@@ -35,10 +42,12 @@ jobs:
   # (ubuntu-latest is Ubuntu 26.04 per actions/runner-images; the job was never run on GitHub).
   templates-build:
     runs-on: ubuntu-latest
-    container: fedora:latest
+    container: fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Install dependencies
         run: >
           dnf install -y meson gcc gettext vala python3 python3-gobject
@@ -53,7 +62,9 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Install dependencies
         run: >
           sudo apt-get update -qq && sudo apt-get install -y -qq
